@@ -3,10 +3,30 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useEffect } from 'react';
 import { CheckCircle2, AlertTriangle, Star, Gift, Calculator, MessageSquare, Smartphone, Flame, TrendingUp } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export default function App() {
+  useEffect(() => {
+    // Load Hotmart Checkout Elements script
+    const script = document.createElement('script');
+    script.src = 'https://checkout.hotmart.com/lib/hotmart-checkout-elements.js';
+    script.async = true;
+    script.onload = () => {
+      // @ts-ignore - checkoutElements is global from the script
+      if (window.checkoutElements) {
+        // @ts-ignore
+        window.checkoutElements.init('salesFunnel').mount('#hotmart-sales-funnel');
+      }
+    };
+    document.body.appendChild(script);
+
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-white font-sans text-slate-800">
       {/* Top Urgent Banner */}
@@ -250,16 +270,9 @@ export default function App() {
           </div>
         </div>
 
-        {/* Checkout Placeholder */}
-        <div className="bg-slate-900 rounded-3xl p-12 text-center mb-16 border border-slate-800">
-          <div className="inline-block mb-6">
-            <img src="https://hotmart.com/static/images/hotmart-logo.svg" alt="Hotmart" className="h-6 opacity-80" referrerPolicy="no-referrer" />
-          </div>
-          <div className="max-w-md mx-auto border-2 border-dashed border-slate-700 rounded-2xl p-12">
-            <p className="text-slate-400 text-sm">
-              É necessário haver uma compra em curso para carregar este formulário.
-            </p>
-          </div>
+        {/* HOTMART - Sales Funnel Widget */}
+        <div className="mb-16">
+          <div id="hotmart-sales-funnel"></div>
         </div>
 
         {/* Footer */}
